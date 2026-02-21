@@ -2,46 +2,60 @@ package handlers
 
 import (
 	"net/http"
-	"main_server_T001/internal/models"
+
 	"main_server_T001/internal/database"
+	"main_server_T001/internal/models"
 
 	"github.com/gin-gonic/gin"
-)
 
+	"golang.org/x/crypto/bcrypt"
+)
 
 func Login(c *gin.Context) {
 
 	var req models.LoginRequest
 
-	c.BindJSON(&req)
+	// Parse JSON safely
+	if err := c.BindJSON(&req); err != nil {
+
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "invalid json",
+		})
+		return
+	}
 
 	var storedPassword string
 
+	// LOGIN USE EMAIL 
 	err := database.DB.QueryRow(
 
-		"SELECT password FROM users WHERE username=$1",
+		"SELECT password FROM users WHERE email=$1",
 
-		req.Username,
+		req.Email,
 
 	).Scan(&storedPassword)
 
 	if err != nil {
 
 		c.JSON(http.StatusUnauthorized, gin.H{
-
 			"status": "user not found",
 		})
-
 		return
 	}
 
-	if req.Password != storedPassword {
+	// BCRYPT COMPARE
+	err = bcrypt.CompareHashAndPassword(
+
+		[]byte(storedPassword),
+
+		[]byte(req.Password),
+	)
+
+	if err != nil {
 
 		c.JSON(http.StatusUnauthorized, gin.H{
-
 			"status": "wrong password",
 		})
-
 		return
 	}
 
