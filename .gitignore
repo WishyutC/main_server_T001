@@ -1,0 +1,18 @@
+# binary
+main_server_T001
+
+# Go build
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# environment
+.env
+
+# vscode
+.vscode/
+
+# logs
+*.log
