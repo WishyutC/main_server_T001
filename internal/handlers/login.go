@@ -5,6 +5,7 @@ import (
 
 	"main_server_T001/internal/database"
 	"main_server_T001/internal/models"
+	"main_server_T001/internal/utils"
 
 	"github.com/gin-gonic/gin"
 
@@ -51,6 +52,25 @@ func Login(c *gin.Context) {
 		[]byte(req.Password),
 	)
 
+	//token verify
+	token, err := utils.GenerateToken(req.Email)
+
+	if err != nil {
+
+		c.JSON(500, gin.H{
+			"error": "token failed",
+		})
+
+		return
+	}
+
+	c.JSON(200, gin.H{
+
+		"status": "login success",
+
+		"token": token,
+	})
+	
 	if err != nil {
 
 		c.JSON(http.StatusUnauthorized, gin.H{
